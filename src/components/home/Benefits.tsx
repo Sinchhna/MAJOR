@@ -2,12 +2,8 @@
 import { useEffect, useState } from "react";
 import { 
   Code, 
-  Zap, 
-  DollarSign, 
-  Lock, 
   MessageSquare, 
-  BarChart3,
-  Image,
+  Lock,
   Cpu
 } from "lucide-react";
 
@@ -58,42 +54,22 @@ const Benefits = () => {
     {
       icon: <Code className="w-6 h-6" />,
       title: "No Coding Required",
-      description: "Implement advanced AI capabilities without writing a single line of code."
-    },
-    {
-      icon: <Zap className="w-6 h-6" />,
-      title: "Instant API Access",
-      description: "Get API keys immediately after purchase for seamless integration."
-    },
-    {
-      icon: <DollarSign className="w-6 h-6" />,
-      title: "Monetize Your AI",
-      description: "Sell your AI models and algorithms on our marketplace effortlessly."
-    },
-    {
-      icon: <Lock className="w-6 h-6" />,
-      title: "Secure Transactions",
-      description: "Enterprise-grade security for all your purchases and data."
+      description: "Try assistants in your browser with a simple, lightweight UI."
     },
     {
       icon: <MessageSquare className="w-6 h-6" />,
-      title: "Community Support",
-      description: "Connect with other developers and AI enthusiasts for collaboration."
-    },
-    {
-      icon: <BarChart3 className="w-6 h-6" />,
-      title: "Usage Analytics",
-      description: "Track and optimize your AI model usage with detailed analytics."
-    },
-    {
-      icon: <Image className="w-6 h-6" />,
-      title: "Custom Visualizations",
-      description: "Beautiful dashboards to understand your AI performance at a glance."
+      title: "Chat Interface",
+      description: "Test and iterate with a responsive chat experience."
     },
     {
       icon: <Cpu className="w-6 h-6" />,
-      title: "Scalable Infrastructure",
-      description: "Our platform automatically scales with your needs, from startups to enterprises."
+      title: "Create Assistants",
+      description: "Spin up basic text assistants; expand later with Supabase."
+    },
+    {
+      icon: <Lock className="w-6 h-6" />,
+      title: "Supabase Ready",
+      description: "Optional auth and data storage via Supabase when configured."
     }
   ];
   
@@ -114,9 +90,9 @@ const Benefits = () => {
             isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
           }`}
         >
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Why Choose Our AI Marketplace</h2>
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">What You Can Do Today</h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            We've simplified the process of discovering, deploying, and monetizing AI models to help you innovate faster.
+            Explore models, chat with them, and create simple assistants. Advanced features become available when configured.
           </p>
         </div>
         

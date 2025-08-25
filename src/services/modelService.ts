@@ -24,15 +24,27 @@ interface MessageHistory {
   }>;
 }
 
-// Get models from localStorage
+// Resolve a per-user storage key to isolate models by authenticated user
+const getUserScopedKey = (baseKey: string): string => {
+  try {
+    const currentUserId = localStorage.getItem('currentUserId');
+    return currentUserId ? `${baseKey}:${currentUserId}` : baseKey;
+  } catch (_) {
+    return baseKey;
+  }
+};
+
+// Get models from localStorage scoped per user
 export const getModels = (): Model[] => {
-  const storedModels = localStorage.getItem('models');
+  const storageKey = getUserScopedKey('models');
+  const storedModels = localStorage.getItem(storageKey);
   return storedModels ? JSON.parse(storedModels) : [];
 };
 
-// Save models to localStorage
+// Save models to localStorage scoped per user
 export const saveModels = (models: Model[]): void => {
-  localStorage.setItem('models', JSON.stringify(models));
+  const storageKey = getUserScopedKey('models');
+  localStorage.setItem(storageKey, JSON.stringify(models));
 };
 
 // Create a new model
@@ -93,13 +105,15 @@ export const deleteModel = (id: number): void => {
 
 // Get message history for all models
 export const getMessageHistory = (): Record<number, MessageHistory['messages']> => {
-  const storedHistory = localStorage.getItem('messageHistory');
+  const storageKey = getUserScopedKey('messageHistory');
+  const storedHistory = localStorage.getItem(storageKey);
   return storedHistory ? JSON.parse(storedHistory) : {};
 };
 
 // Save message history for all models
 export const saveMessageHistory = (history: Record<number, MessageHistory['messages']>): void => {
-  localStorage.setItem('messageHistory', JSON.stringify(history));
+  const storageKey = getUserScopedKey('messageHistory');
+  localStorage.setItem(storageKey, JSON.stringify(history));
 };
 
 // Add message to history

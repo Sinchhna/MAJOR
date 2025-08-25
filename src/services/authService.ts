@@ -43,11 +43,22 @@ export const signUp = async (email: string, password: string, fullName?: string)
 				// If email confirmation is required, surface a meaningful error
 				throw new Error(signInErr.message || 'Sign-in required. Check email confirmation settings.');
 			}
+			// Persist current user id for local scoping
+			if (signInData.user?.id) {
+				try { localStorage.setItem('currentUserId', signInData.user.id); } catch (_) { /* no-op */ }
+			}
 			return signInData.user;
 		} catch (e) {
 			throw e;
 		}
 	}
+
+	// Persist current user id if session exists
+	try {
+		if (data.user?.id) {
+			localStorage.setItem('currentUserId', data.user.id);
+		}
+	} catch (_) { /* no-op */ }
 
 	return data.user;
 };
@@ -56,6 +67,12 @@ export const signIn = async (email: string, password: string) => {
 	const supabase = getClient();
 	const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 	if (error) throw error;
+	// Persist current user id for local scoping
+	try {
+		if (data.user?.id) {
+			localStorage.setItem('currentUserId', data.user.id);
+		}
+	} catch (_) { /* no-op */ }
 	return data.user;
 };
 
@@ -63,6 +80,8 @@ export const signOut = async () => {
 	const supabase = getClient();
 	const { error } = await supabase.auth.signOut();
 	if (error) throw error;
+	// Clear local scoping key
+	try { localStorage.removeItem('currentUserId'); } catch (_) { /* no-op */ }
 };
 
 export const getCurrentUser = async (): Promise<AuthUser | null> => {
@@ -84,6 +103,14 @@ export const onAuthStateChange = (
 		const usr = session?.user
 			? ({ id: session.user.id, email: session.user.email, fullName: (session.user.user_metadata as any)?.full_name ?? null } as AuthUser)
 			: null;
+		// Keep local scoping key in sync
+		try {
+			if (usr?.id) {
+				localStorage.setItem('currentUserId', usr.id);
+			} else {
+				localStorage.removeItem('currentUserId');
+			}
+		} catch (_) { /* no-op */ }
 		callback(_event, usr);
 	});
 };

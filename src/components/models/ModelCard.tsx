@@ -1,7 +1,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Brain, Clock, Star } from "lucide-react";
+import { Brain, Clock } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Model } from "@/services/modelService";
 import { Progress } from "@/components/ui/progress";
@@ -97,11 +97,6 @@ const ModelCard = ({ model, delay = 0, onDelete }: ModelCardProps) => {
       <div className="p-5">
         <div className="flex justify-between items-start mb-2">
           <h3 className="font-semibold text-lg line-clamp-1">{model.name}</h3>
-          {!isNewModel(model) && (
-            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
-              ${model.price}
-            </Badge>
-          )}
           {isNewModel(model) && model.status === 'ready' && (
             <Badge variant="outline" className="bg-green-500/10 text-green-500 border-green-500/20">
               Ready
@@ -125,13 +120,7 @@ const ModelCard = ({ model, delay = 0, onDelete }: ModelCardProps) => {
                 <Clock className="h-4 w-4 text-amber-500 mr-1" />
                 <span className="text-xs text-muted-foreground">Training...</span>
               </div>
-            ) : (
-              <>
-                <Star className="h-4 w-4 fill-primary text-primary mr-1" />
-                <span className="text-sm font-medium">{model.rating}</span>
-                <span className="text-xs text-muted-foreground ml-1">({model.reviews})</span>
-              </>
-            )}
+            ) : null}
           </div>
           
           {onDelete && (

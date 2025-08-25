@@ -66,7 +66,16 @@ export const getOrCreateAssistantByExternalId = async (
 
 export const listAssistants = async () => {
 	const supabase = getClient();
-	const { data, error } = await supabase.from('assistants').select('*').order('created_at', { ascending: false });
+	const { data: userData, error: userErr } = await supabase.auth.getUser();
+	if (userErr) throw userErr;
+	const userId = userData.user?.id;
+	if (!userId) throw new Error('Not authenticated');
+
+	const { data, error } = await supabase
+		.from('assistants')
+		.select('*')
+		.eq('owner_id', userId)
+		.order('created_at', { ascending: false });
 	if (error) throw error;
 	return (data ?? []) as DBAssistant[];
 };
@@ -80,7 +89,16 @@ export const createConversation = async (conv: Omit<DBConversation, 'id' | 'crea
 
 export const listConversations = async (assistantId?: string) => {
 	const supabase = getClient();
-	let query = supabase.from('conversations').select('*').order('created_at', { ascending: false });
+	const { data: userData, error: userErr } = await supabase.auth.getUser();
+	if (userErr) throw userErr;
+	const userId = userData.user?.id;
+	if (!userId) throw new Error('Not authenticated');
+
+	let query = supabase
+		.from('conversations')
+		.select('*')
+		.eq('owner_id', userId)
+		.order('created_at', { ascending: false });
 	if (assistantId) query = query.eq('assistant_id', assistantId);
 	const { data, error } = await query;
 	if (error) throw error;

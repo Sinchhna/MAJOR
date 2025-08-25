@@ -36,7 +36,7 @@ const Hero = () => {
             <span className="text-primary"> Instantly</span>
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-8 text-balance">
-            Monetize AI models or integrate them into your business with just a few clicks—No coding required!
+            Discover and try AI assistants in your browser. No coding required.
           </p>
         </div>
         
@@ -69,33 +69,10 @@ const Hero = () => {
           >
             Browse AI Models
           </Button>
-          <Button 
-            variant="outline" 
-            size="lg" 
-            className="h-12 px-8 rounded-full text-base w-full sm:w-auto backdrop-blur-sm"
-          >
-            Sell Your AI Model
-          </Button>
+          {/* Selling disabled for now */}
         </div>
         
-        {/* Stats */}
-        <div 
-          className={`mt-16 grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-2xl mx-auto transition-all duration-1000 delay-700 
-            ${isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
-        >
-          <div className="flex flex-col items-center">
-            <p className="text-3xl md:text-4xl font-bold text-primary">500+</p>
-            <p className="text-sm text-muted-foreground">AI Models</p>
-          </div>
-          <div className="flex flex-col items-center">
-            <p className="text-3xl md:text-4xl font-bold text-primary">10k+</p>
-            <p className="text-sm text-muted-foreground">Active Users</p>
-          </div>
-          <div className="flex flex-col items-center">
-            <p className="text-3xl md:text-4xl font-bold text-primary">99.9%</p>
-            <p className="text-sm text-muted-foreground">Uptime</p>
-          </div>
-        </div>
+        {/* Stats removed until real metrics are available */}
       </div>
       
       {/* Mouse Scroll Indicator */}

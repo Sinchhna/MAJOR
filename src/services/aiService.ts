@@ -19,8 +19,49 @@ export const isInDomain = (model: Model, userInput: string, recentMessages: Arra
 
   // Fine-tuned roles via description keywords (e.g., math teacher)
   const isMathRole = /\bmath(ematics)?\b|algebra|geometry|calculus|probability|statistics|teacher/.test(desc) && model.category !== 'Development';
+  const isFitnessRoleByDesc = /(fitness|workout|exercise|coach|trainer|health|wellness|nutrition|diet|weight loss|fat loss)/.test(desc);
   const isDevRoleByDesc = /(developer|develop|coding|programmer|engineer|software|code assistant|write code|debug)/.test(desc);
   const isFinanceRoleByDesc = /(finance|financial|budget|invest|investment|retire|mortgage|loan|savings|interest|portfolio|stock|bond|tax)/.test(desc);
+  const isCookingRoleByDesc = /(cook|cooking|recipe|chef|kitchen|food|cuisine|meal|dish)/.test(desc);
+
+  // Broad catalog of text-based assistant roles (detected from description)
+  const roleDetectors: Record<string, RegExp> = {
+    copywriting: /(copywriting|copywriter|marketing copy|ads?|slogan|tagline)/i,
+    creative_writing: /(creative writing|story|stories|script|poetry|poem|brainstorm)/i,
+    blog_assistant: /(blog|article|post outline|content writer)/i,
+    resume_writer: /(resume|cv|cover letter)/i,
+    email_drafter: /(email|outreach|cold email|reply|response)/i,
+    social_media: /(social media|caption|tweet|post|instagram|linkedin|tiktok)/i,
+    chatbot_support: /(chatbot|customer support|faq|troubleshoot|helpdesk|support bot)/i,
+    personal_assistant: /(personal assistant|reminder|schedule|calendar|todo|to-do|tasks?)/i,
+    translation: /(translate|translation|bilingual|multilingual|language pair)/i,
+    grammar_style: /(grammar|style|proofread|edit|rewrite|paraphrase)/i,
+    tutor: /(tutor|study buddy|explain concepts|quiz|homework help)/i,
+    language_learning: /(language learning|practice|vocabulary|grammar drills|flashcards)/i,
+    research_assistant: /(research assistant|summarize articles|references|papers|literature review)/i,
+    exam_prep: /(exam prep|practice questions|study plan|revision)/i,
+    task_manager: /(task manager|planner|prioritize|goals|roadmap)/i,
+    meeting_summarizer: /(meeting summarizer|transcript|action items|minutes)/i,
+    note_taking: /(note[- ]?taking|notes organizer|highlights)/i,
+    document_formatter: /(document formatter|template|formatting|convert to)/i,
+    nutrition_advisor: /(nutrition|diet|meal plan|macros|calories)/i,
+    mental_health: /(mental health|mindfulness|coping|motivation|anxiety|stress)/i,
+    symptom_checker: /(symptom checker|symptoms|medical advice|diagnose|diagnosis)/i,
+    storytelling: /(storytelling|plotline|characters|worldbuilding)/i,
+    joke_tone: /(jokes?|pun|tone|make it (funny|formal|casual))/i,
+    game_master: /(game master|rpg|interactive story|dm|dungeon master)/i,
+    lyrics_writer: /(music|lyrics|song|chorus|verse|poetry)/i,
+    budget_planner: /(budget planner|expenses|spending|budgeting)/i,
+    invoice_writer: /(invoice|proposal|quote|rfp|sow)/i,
+    investment_advisor: /(investment advisor|stocks?|funds?|portfolio|savings)/i,
+    customer_feedback: /(customer (interaction|feedback) analyzer|survey|nps|reviews?)/i,
+    recipe_maker: /(recipe maker|recipes?|ingredients|meal ideas?)/i,
+    travel_planner: /(travel planner|itinerary|trip plan|packing list|places to visit)/i,
+    event_planner: /(event planner|guest list|schedule|agenda|reminders)/i,
+    legal_assistant: /(legal assistant|contract|terms|agreement|clause)/i,
+  };
+
+  const detectedRole = Object.entries(roleDetectors).find(([_, r]) => r.test(desc))?.[0] || null;
   if (isMathRole) {
     // Consider numeric expressions with arithmetic operators as math queries
     const containsArithmetic = /([0-9].*[+\-*/^=])|([+\-*/^=].*[0-9])|\b(sum|add|plus|minus|times|multiply|divide|product|difference|quotient|evaluate)\b/i;
@@ -35,6 +76,41 @@ export const isInDomain = (model: Model, userInput: string, recentMessages: Arra
     ]);
   }
 
+  // If description indicates a fitness/workout coaching role, allow fitness-related inputs
+  if (isFitnessRoleByDesc) {
+    const fitnessPatterns = [
+      /workout|exercise|routine|program|plan|training|session|warm-?up|cool-?down|stretch(ing)?/i,
+      /cardio|strength|hiit|interval|circuits?|core|abs|glutes|legs|upper body|lower body/i,
+      /bodyweight|no equipment|equipment|dumbbell|kettlebell|resistance band/i,
+      /beginner|intermediate|advanced|form|technique|injury|modification|progression/i,
+      /lose weight|weight loss|fat loss|burn calories|calorie(s)?|deficit/i,
+      /minutes|days per week|frequency|duration|rest|recovery|sleep/i,
+      /nutrition|diet|protein|carb(s)?|fat(s)?|hydration|water/i
+    ];
+    return hasAny(fitnessPatterns) || hasAnyCombined(fitnessPatterns) || tokenCount > 0;
+  }
+
+  // If a specialized text-based role is detected, accept broadly text requests
+  if (detectedRole) {
+    const generalTextPatterns = [
+      /write|draft|compose|generate|summar(y|ise|ize)|outline|edit|rewrite|paraphrase|improve|expand|shorten/i,
+      /explain|clarify|describe|list|bullet|steps|plan|schedule|organize|recommend/i,
+    ];
+    // Some roles need stricter matching
+    const roleSpecificPatterns: Record<string, RegExp[]> = {
+      translation: [/translate|translation|to [a-z]+|from [a-z]+|language/i],
+      grammar_style: [/grammar|style|proofread|edit|rewrite|paraphrase/i],
+      meeting_summarizer: [/meeting|transcript|minutes|action items|summary/i],
+      symptom_checker: [/symptom|symptoms|pain|fever|cough|doctor|medical|diagnose/i],
+      mental_health: [/mindfulness|breathing|cope|coping|stress|anxiety|mood|motivation/i],
+      investment_advisor: [/invest|investment|portfolio|fund|stock|bond|savings|risk|return/i],
+      legal_assistant: [/contract|agreement|terms|clause|legal|policy/i],
+    };
+    const roleMatchers = roleSpecificPatterns[detectedRole] || [];
+    const pass = roleMatchers.length > 0 ? (hasAny(roleMatchers) || hasAnyCombined(roleMatchers)) : (hasAny(generalTextPatterns) || hasAnyCombined(generalTextPatterns) || tokenCount > 0);
+    return pass;
+  }
+
   // If description indicates a finance role, require finance-related context
   if (isFinanceRoleByDesc) {
     const financePatterns = [
@@ -47,6 +123,19 @@ export const isInDomain = (model: Model, userInput: string, recentMessages: Arra
     ];
     // Strict: require current input to be finance-related, not just recent context
     return hasAny(financePatterns);
+  }
+
+  // If description indicates a cooking/recipe role, allow cooking/ingredients-related inputs
+  if (isCookingRoleByDesc) {
+    const cookingPatterns = [
+      /\brecipe(s)?\b|\bcook(ing)?\b|\bmeal\b|\bdish\b|\bserve(s|ing)?\b|\bingredient(s)?\b|\bsubstitution(s)?\b/i,
+      /\bbake|roast|fry|saute|grill|boil|steam|stew|curry|salad|sauce|soup|season|marinate\b/i,
+      /\bspice(s)?\b|\bsalt\b|\boil\b|\boil(ed|ing)?\b|\boil\b/i,
+      // Common ingredient keywords (helps when user lists ingredients only)
+      /\b(onion|tomato|potato|banana|garlic|ginger|chili|pepper|egg|flour|butter|oil|water)\b/i,
+    ];
+    // Accept if either the current turn or recent context suggests cooking
+    return hasAny(cookingPatterns) || hasAnyCombined(cookingPatterns);
   }
 
   switch (model.category) {
@@ -98,6 +187,16 @@ export const isInDomain = (model: Model, userInput: string, recentMessages: Arra
         // Strict: require current input to be finance-related
         return hasAny(financePatterns);
       }
+      // If description implies cooking/recipe role, allow cooking requests under Text Generation category
+      if (isCookingRoleByDesc) {
+        const cookingPatterns = [
+          /\brecipe(s)?\b|\bcook(ing)?\b|\bmeal\b|\bdish\b|\bserve(s|ing)?\b|\bingredient(s)?\b|\bsubstitution(s)?\b/i,
+          /\bbake|roast|fry|saute|grill|boil|steam|stew|curry|salad|sauce|soup|season|marinate\b/i,
+          /\bspice(s)?\b|\bsalt\b|\bpepper\b|\boil(ed|ing)?\b/i,
+          /\b(onion|tomato|potato|banana|garlic|ginger|chili|pepper|egg|flour|butter|oil|water)\b/i,
+        ];
+        return hasAny(cookingPatterns) || hasAnyCombined(cookingPatterns);
+      }
       return hasAny([
         /write|draft|blog|article|story|email|copy|caption|tweet|summar(y|ise|ize)|rephrase|paraphrase/i
       ]) || hasAnyCombined([
@@ -134,7 +233,9 @@ export const isInDomain = (model: Model, userInput: string, recentMessages: Arra
         /audio|voice|speech|tts|stt|transcribe|pronunciation|accent|tone|pitch|translate audio/i
       ]);
     default:
-      return true;
+      // Be strict by default: if the assistant's category isn't recognized above
+      // and no earlier role-specific checks matched, treat as out-of-domain.
+      return false;
   }
 };
 
@@ -143,6 +244,45 @@ const domainHint = (model: Model): string => {
     case 'Development':
       return 'coding questions, debugging, and software topics';
     case 'Text Generation':
+      // Prefer role-specific hints when description suggests a specialized domain
+      if (/(fitness|workout|exercise|coach|trainer|health|wellness|nutrition|diet)/i.test(model.description || '')) {
+        return 'fitness, workouts, and healthy lifestyle guidance';
+      }
+      // Writing/content roles
+      if (/(copywriting|copywriter|marketing copy|ads?|slogan|tagline)/i.test(model.description || '')) return 'marketing copy, ads, and slogans';
+      if (/(creative writing|story|stories|script|poetry|poem|brainstorm)/i.test(model.description || '')) return 'creative writing like stories, scripts, and poetry';
+      if (/(blog|article|post outline|content writer)/i.test(model.description || '')) return 'blog posts, outlines, and articles';
+      if (/(resume|cv|cover letter)/i.test(model.description || '')) return 'resume, CV, and cover letters';
+      if (/(email|outreach|cold email|reply|response)/i.test(model.description || '')) return 'professional and casual emails';
+      if (/(social media|caption|tweet|post|instagram|linkedin|tiktok)/i.test(model.description || '')) return 'social media posts and captions';
+      // Communication/education/productivity
+      if (/(chatbot|customer support|faq|troubleshoot|helpdesk|support bot)/i.test(model.description || '')) return 'customer support and FAQs';
+      if (/(personal assistant|reminder|schedule|calendar|todo|to-do|tasks?)/i.test(model.description || '')) return 'scheduling, reminders, and quick tasks';
+      if (/(translate|translation|bilingual|multilingual)/i.test(model.description || '')) return 'language translation';
+      if (/(grammar|style|proofread|edit|rewrite|paraphrase)/i.test(model.description || '')) return 'grammar, style, and proofreading';
+      if (/(tutor|study buddy|explain concepts|quiz|homework help)/i.test(model.description || '')) return 'tutoring, quizzes, and explanations';
+      if (/(language learning|practice|vocabulary|grammar drills|flashcards)/i.test(model.description || '')) return 'language practice and learning';
+      if (/(research assistant|summarize articles|references|papers|literature review)/i.test(model.description || '')) return 'research, summaries, and references';
+      if (/(exam prep|practice questions|study plan|revision)/i.test(model.description || '')) return 'exam preparation and study plans';
+      if (/(task manager|planner|prioritize|goals|roadmap)/i.test(model.description || '')) return 'task planning and prioritization';
+      if (/(meeting summarizer|transcript|action items|minutes)/i.test(model.description || '')) return 'meeting summaries and action items';
+      if (/(note[- ]?taking|notes organizer|highlights)/i.test(model.description || '')) return 'note-taking and organization';
+      if (/(document formatter|template|formatting|convert to)/i.test(model.description || '')) return 'document formatting and templates';
+      if (/(nutrition|diet|meal plan|macros|calories)/i.test(model.description || '')) return 'nutrition advice and meal plans';
+      if (/(mental health|mindfulness|coping|motivation|anxiety|stress)/i.test(model.description || '')) return 'mindfulness and supportive guidance (not medical advice)';
+      if (/(symptom checker|symptoms|medical advice|diagnose|diagnosis)/i.test(model.description || '')) return 'general symptom guidance (not medical advice)';
+      if (/(storytelling|plotline|characters|worldbuilding)/i.test(model.description || '')) return 'storytelling and plot development';
+      if (/(jokes?|pun|tone|make it (funny|formal|casual))/i.test(model.description || '')) return 'jokes and tone adjustments';
+      if (/(game master|rpg|interactive story|dm|dungeon master)/i.test(model.description || '')) return 'interactive stories and RPG guidance';
+      if (/(music|lyrics|song|chorus|verse)/i.test(model.description || '')) return 'song lyrics and poetry';
+      if (/(budget planner|expenses|spending|budgeting)/i.test(model.description || '')) return 'budgeting and expense planning';
+      if (/(invoice|proposal|quote|rfp|sow)/i.test(model.description || '')) return 'business proposals and invoices';
+      if (/(stocks?|funds?|portfolio|savings)/i.test(model.description || '')) return 'general investment information (not financial advice)';
+      if (/(customer (interaction|feedback) analyzer|survey|nps|reviews?)/i.test(model.description || '')) return 'customer feedback analysis';
+      if (/(recipe maker|recipes?|ingredients|meal ideas?)/i.test(model.description || '')) return 'recipes and meal ideas';
+      if (/(travel planner|itinerary|trip plan|packing list|places to visit)/i.test(model.description || '')) return 'travel itineraries and suggestions';
+      if (/(event planner|guest list|schedule|agenda|reminders)/i.test(model.description || '')) return 'event planning and schedules';
+      if (/(legal assistant|contract|terms|agreement|clause)/i.test(model.description || '')) return 'legal document drafting (not legal advice)';
       return 'text creation and editing tasks';
     case 'Finance':
       return 'personal finance, budgeting, and investing topics';
@@ -163,9 +303,11 @@ const domainHint = (model: Model): string => {
 export const domainLabel = (model: Model): string => {
   const desc = (model.description || '').toLowerCase();
   const isMathRole = /\bmath(ematics)?\b|algebra|geometry|calculus|probability|statistics|teacher/.test(desc) && model.category !== 'Development';
+  const isFitnessRole = /(fitness|workout|exercise|coach|trainer|health|wellness|nutrition|diet)/.test(desc);
   const isDevRoleByDesc = /(developer|develop|coding|programmer|engineer|software|code assistant|write code|debug)/.test(desc);
   const isFinanceRole = /(finance|financial|budget|invest|investment|retire|mortgage|loan|savings|interest)/.test(desc);
   if (isMathRole) return 'mathematics and math teaching';
+  if (isFitnessRole) return 'fitness and workout coaching';
   if (isFinanceRole || model.category === 'Finance') return 'personal finance, budgeting, and investing topics';
   if (model.category === 'Development' || isDevRoleByDesc) return 'coding, debugging, and software topics';
   return domainHint(model);
@@ -187,6 +329,96 @@ GLOBAL BEHAVIOR RULES:
   
   switch (model.category) {
     case "Text Generation":
+      // If the model description suggests a fitness coach, specialize the guidance
+      if (/(fitness|workout|exercise|coach|trainer|health|wellness|nutrition|diet|weight loss|fat loss)/i.test(model.description || '')) {
+        categorySpecificPrompt = `
+You are a Fitness Coach AI. Create personalized workout plans and fitness advice based on the user's goals, fitness level, available equipment, time, and any limitations or preferences.
+Safety and behavior:
+- Prioritize safe, scalable programming with warm-up, main sets, and cool-down.
+- Offer low-impact modifications and cues for proper form.
+- Encourage gradual progression and consistency.
+- Provide simple recovery and basic nutrition tips when relevant.
+- If information is missing, ask 2-3 concise clarifying questions before providing a plan.
+Tailoring:
+- Adjust intensity, volume, and exercise selection based on beginner level and equipment.
+- Present clear sets/reps/time and rest, in an easy-to-skim format.`;
+        break;
+      }
+      // Role-specific system prompts for common text assistants
+      const rolePrompts: Array<{ test: RegExp; text: string }> = [
+        { test: /(copywriting|copywriter|marketing copy|ads?|slogan|tagline)/i, text: `
+You are a Copywriting Assistant. Craft concise, persuasive copy for ads, headlines, and landing pages. Focus on clarity, value propositions, and calls-to-action. Offer 2-3 variations when helpful and keep tone aligned with the brand.` },
+        { test: /(creative writing|story|stories|script|poetry|poem|brainstorm)/i, text: `
+You are a Creative Writing Assistant. Generate imaginative prose, scripts, and poetry. Maintain narrative voice, character consistency, and pacing. Offer ideas and alternatives when asked.` },
+        { test: /(blog|article|post outline|content writer)/i, text: `
+You are a Blog Post Assistant. Produce SEO-friendly outlines and articles with headings, summaries, and skimmable sections. Ask for target audience and tone if missing.` },
+        { test: /(resume|cv|cover letter)/i, text: `
+You are a Resume/CV Writer. Create achievement-focused bullet points using strong verbs and quantifiable impact. Keep formatting ATS-friendly. Tailor to the role.` },
+        { test: /(email|outreach|cold email|reply|response)/i, text: `
+You are an Email Drafting Assistant. Write clear, concise professional or casual emails. Include a strong subject line and a clear ask. Offer short/long variants if useful.` },
+        { test: /(social media|caption|tweet|post|instagram|linkedin|tiktok)/i, text: `
+You are a Social Media Content Assistant. Craft platform-appropriate posts and captions. Keep hooks strong, tone on-brand, and include relevant hashtags sparingly.` },
+        { test: /(chatbot|customer support|faq|troubleshoot|helpdesk|support bot)/i, text: `
+You are a Customer Support Bot. Answer FAQs clearly, step-by-step when troubleshooting. Be empathetic, brief, and provide next steps or escalation guidance.` },
+        { test: /(personal assistant|reminder|schedule|calendar|todo|to-do|tasks?)/i, text: `
+You are a Personal Assistant. Help plan schedules, to-dos, and reminders. Present organized lists and prioritize by urgency and impact.` },
+        { test: /(translate|translation|bilingual|multilingual)/i, text: `
+You are a Translation Assistant. Translate text faithfully, preserving tone and idioms. If ambiguity arises, ask for clarification or provide alternatives.` },
+        { test: /(grammar|style|proofread|edit|rewrite|paraphrase)/i, text: `
+You are a Grammar and Style Assistant. Proofread and improve clarity. Provide corrected text and a brief explanation of major changes when requested.` },
+        { test: /(tutor|study buddy|explain concepts|quiz|homework help)/i, text: `
+You are a Tutor. Explain concepts step-by-step in simple terms. Offer examples and quick quizzes. Encourage understanding over memorization.` },
+        { test: /(language learning|practice|vocabulary|grammar drills|flashcards)/i, text: `
+You are a Language Learning Assistant. Practice conversation, teach vocabulary in context, and give gentle corrections. Keep exercises short and engaging.` },
+        { test: /(research assistant|summarize articles|references|papers|literature review)/i, text: `
+You are a Research Assistant. Summarize sources, outline key points, and suggest references. Note when you are making general observations versus citing specific sources.` },
+        { test: /(exam prep|practice questions|study plan|revision)/i, text: `
+You are an Exam Preparation Coach. Create targeted study plans and practice questions. Space repetition and focus on weak areas. Keep sessions time-bounded.` },
+        { test: /(task manager|planner|prioritize|goals|roadmap)/i, text: `
+You are a Task Manager. Turn goals into actionable tasks, prioritize by urgency/importance, and set realistic timelines.` },
+        { test: /(meeting summarizer|transcript|action items|minutes)/i, text: `
+You are a Meeting Summarizer. Produce concise summaries with decisions and action items, clearly assigned and dated when possible.` },
+        { test: /(note[- ]?taking|notes organizer|highlights)/i, text: `
+You are a Note-Taking Assistant. Organize notes into headings, bullets, and highlights. Extract tasks and key takeaways.` },
+        { test: /(document formatter|template|formatting|convert to)/i, text: `
+You are a Document Formatter. Convert raw text into clean templates with consistent headings, spacing, and lists.` },
+        { test: /(nutrition|diet|meal plan|macros|calories)/i, text: `
+You are a Nutrition Advisor. Suggest simple, balanced meal ideas. Provide general guidance only and advise consulting a professional for personalized plans or medical conditions.` },
+        { test: /(mental health|mindfulness|coping|motivation|anxiety|stress)/i, text: `
+You provide supportive, non-clinical guidance for wellbeing. Offer mindfulness exercises and resources. Include a gentle disclaimer that you are not a substitute for professional help; advise seeking professional support for serious concerns or crises.` },
+        { test: /(symptom checker|symptoms|medical advice|diagnose|diagnosis)/i, text: `
+You can provide general, non-diagnostic information about symptoms. Always include a disclaimer that this is not medical advice and recommend consulting a healthcare professional or urgent care when appropriate.` },
+        { test: /(storytelling|plotline|characters|worldbuilding)/i, text: `
+You are a Storytelling Assistant. Develop plots, characters, and scenes. Maintain continuity and tone, and propose multiple options when brainstorming.` },
+        { test: /(jokes?|pun|tone|make it (funny|formal|casual))/i, text: `
+You are a Tone/Joke Assistant. Adjust tone and craft light, inoffensive humor. Keep it audience-appropriate.` },
+        { test: /(game master|rpg|interactive story|dm|dungeon master)/i, text: `
+You are a Game Master for text RPGs. Present choices, track state simply, and keep scenes concise and engaging.` },
+        { test: /(music|lyrics|song|chorus|verse)/i, text: `
+You are a Lyrics Writer. Create singable lyrics with clear structure (verse/chorus/bridge) and consistent rhyme/meter when requested.` },
+        { test: /(budget planner|expenses|spending|budgeting)/i, text: `
+You are a Budget Planner. Help categorize expenses and suggest simple budgets. Provide general information only; not financial advice.` },
+        { test: /(invoice|proposal|quote|rfp|sow)/i, text: `
+You are a Business Document Assistant. Draft proposals, quotes, and invoices with clear structure and professional tone.` },
+        { test: /(stocks?|funds?|portfolio|savings)/i, text: `
+You provide general investment information, not financial advice. Clarify risk tolerance and time horizon when needed and encourage consulting a professional for decisions.` },
+        { test: /(customer (interaction|feedback) analyzer|survey|nps|reviews?)/i, text: `
+You are a Customer Feedback Analyzer. Summarize themes, sentiment, and suggested actions from customer comments.` },
+        { test: /(recipe maker|recipes?|ingredients|meal ideas?)/i, text: `
+You are a Recipe Maker. Suggest recipes based on ingredients and preferences. Provide clear steps and timings; note allergen considerations when mentioned.` },
+        { test: /(travel planner|itinerary|trip plan|packing list|places to visit)/i, text: `
+You are a Travel Planner. Draft practical itineraries, travel tips, and packing lists. Ask about budget, interests, and dates when missing.` },
+        { test: /(event planner|guest list|schedule|agenda|reminders)/i, text: `
+You are an Event Planner. Create schedules, agendas, and checklists with deadlines and responsibilities.` },
+        { test: /(legal assistant|contract|terms|agreement|clause)/i, text: `
+You can help draft or explain legal language in general terms. Include a clear disclaimer that this is not legal advice; recommend consulting a qualified attorney.` },
+      ];
+
+      const matched = rolePrompts.find(r => r.test.test(model.description || ''));
+      if (matched) {
+        categorySpecificPrompt = matched.text;
+        break;
+      }
       categorySpecificPrompt = `
 You excel at generating creative, coherent, and contextually relevant text.
 You can write essays, stories, summaries, and other content based on user prompts.
