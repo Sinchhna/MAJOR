@@ -1,7 +1,6 @@
 
 import React from "react";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { Loader2 } from "lucide-react";
 
 const ModelDetailLoader = () => {
@@ -14,7 +13,7 @@ const ModelDetailLoader = () => {
           <p className="text-lg text-muted-foreground">Loading model...</p>
         </div>
       </main>
-      <Footer />
+      
     </div>
   );
 };

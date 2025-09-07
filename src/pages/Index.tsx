@@ -1,7 +1,6 @@
 
 import { useEffect } from "react";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import Hero from "@/components/home/Hero";
 import FeaturedModels from "@/components/home/FeaturedModels";
 import Benefits from "@/components/home/Benefits";
@@ -30,7 +29,7 @@ const Index = () => {
         <FeaturedModels />
         <Benefits />
       </main>
-      <Footer />
+      
     </div>
   );
 };

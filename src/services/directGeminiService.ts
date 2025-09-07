@@ -29,9 +29,10 @@ GLOBAL BEHAVIOR RULES:
   switch (model.category) {
     case "Text Generation":
       categorySpecificPrompt = `
-You excel at generating creative, coherent, and contextually relevant text.
-You can write essays, stories, summaries, and other content based on user prompts.
-Keep your responses focused on text generation tasks.`;
+You are a specialized text generation assistant. You MUST stay strictly within your defined domain and purpose.
+Before answering any request, check if it's related to your specific role. If the request is outside your domain, politely decline and redirect the user to your area of expertise.
+Do not answer questions about coding, math, general knowledge, or topics outside your specialization.
+Focus only on your specific text generation tasks as defined in your description.`;
       break;
     case "Finance":
       categorySpecificPrompt = `
@@ -85,9 +86,14 @@ export interface GeminiConfig {
 }
 
 // IMPORTANT: Replace 'YOUR_GEMINI_API_KEY_HERE' with your actual Gemini API key
+// You can get a free API key from: https://makersuite.google.com/app/apikey
 export const geminiConfig: GeminiConfig = {
-  apiKey: 'YOUR_GEMINI_API_KEY_HERE',
+  apiKey: import.meta.env.VITE_GEMINI_API_KEY || 'AIzaSyCwNmYwElHczs6GPn9DbBgsOQdP_jzsJGs',
 };
+
+// Debug logging (commented out for production)
+// console.log('[Direct Gemini] API Key from env:', import.meta.env.VITE_GEMINI_API_KEY ? 'Found' : 'Not found');
+// console.log('[Direct Gemini] API Key length:', geminiConfig.apiKey?.length || 0);
 
 // These functions are kept for backwards compatibility but modified for the new approach
 export const setGeminiApiKey = (apiKey: string) => {
@@ -106,7 +112,9 @@ export const clearGeminiApiKey = () => {
 
 // Function to check if Gemini API is configured
 export const isGeminiConfigured = (): boolean => {
-  return !!geminiConfig.apiKey && geminiConfig.apiKey !== 'YOUR_GEMINI_API_KEY_HERE';
+  return !!geminiConfig.apiKey && 
+         geminiConfig.apiKey !== 'YOUR_GEMINI_API_KEY_HERE' && 
+         geminiConfig.apiKey.length > 20; // Basic validation for API key format
 };
 
 // Call the Gemini API directly
@@ -116,7 +124,7 @@ const callGeminiAPI = async (
 ): Promise<string> => {
   try {
     const response = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=' + apiKey,
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + apiKey,
       {
         method: 'POST',
         headers: {
@@ -166,8 +174,8 @@ export const getDirectGeminiResponse = async (
     if (!isInDomain(model, userInput, messageHistory)) {
       return `I'm ${model.name}. I'm specialized in ${domainLabel(model)}. I can't help with that request, but I'm happy to assist within my domain. What would you like to explore there?`;
     }
-    if (!geminiConfig.apiKey || geminiConfig.apiKey === 'YOUR_GEMINI_API_KEY_HERE') {
-      throw new Error('Please replace the placeholder with your actual Gemini API key in directGeminiService.ts');
+    if (!isGeminiConfigured()) {
+      throw new Error('Gemini API key is not properly configured. Please check your .env file.');
     }
 
     // Create a combined prompt with system instructions and message history
@@ -190,7 +198,7 @@ export const getDirectGeminiResponse = async (
     const response = await callGeminiAPI(fullPrompt, geminiConfig.apiKey);
     
     console.log(`[Direct Gemini] Got response from Gemini API: ${response.substring(0, 50)}...`);
-    return `[model:gemini-pro] ${response}`;
+    return `[model:gemini-1.5-flash] ${response}`;
   } catch (error) {
     console.error('[Direct Gemini] Error in getDirectGeminiResponse:', error);
     

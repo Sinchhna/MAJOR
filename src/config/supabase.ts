@@ -23,7 +23,7 @@ export const supabaseConfig: SupabaseConfig = {
   getClient: () => {
     // Only create client if configuration is available
     if (!supabaseUrl || !supabaseAnonKey) {
-      console.warn('[Supabase Config] Supabase is not properly configured. Missing URL or Anonymous Key.');
+      // console.warn('[Supabase Config] Supabase is not properly configured. Missing URL or Anonymous Key.');
       return null;
     }
     
@@ -50,4 +50,4 @@ export const supabaseConfig: SupabaseConfig = {
 };
 
 // Log configuration state on initialization (helps with debugging)
-console.log(`[Supabase Config] Supabase is ${supabaseConfig.isConfigured ? 'properly configured' : 'NOT configured'}`);
+// console.log(`[Supabase Config] Supabase is ${supabaseConfig.isConfigured ? 'properly configured' : 'NOT configured'}`);

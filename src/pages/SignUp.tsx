@@ -7,7 +7,6 @@ import * as z from "zod";
 import { Eye, EyeOff, Check } from "lucide-react";
 
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -202,7 +201,7 @@ const SignUp = () => {
           </div>
         </div>
       </main>
-      <Footer />
+      
     </div>
   );
 };

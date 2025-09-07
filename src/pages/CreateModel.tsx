@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -91,37 +90,10 @@ const CreateModel = () => {
   
   // Helper function to get random image for a category
   function getRandomImageForCategory(category: string): string {
-    const categoryImages: Record<string, string[]> = {
-      "Text Generation": [
-        "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-        "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-      ],
-      "Image Generation": [
-        "https://images.unsplash.com/photo-1561154464-82e9adf32764?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-        "https://images.unsplash.com/photo-1584824486509-112e4181ff6b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-      ],
-      "Audio": [
-        "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-        "https://images.unsplash.com/photo-1511379938547-c1f69419868d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-      ],
-      "Development": [
-        "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-        "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-      ],
-      "Data Analysis": [
-        "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-        "https://images.unsplash.com/photo-1535957998253-26ae1ef29506?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-      ],
-      "Computer Vision": [
-        "https://images.unsplash.com/photo-1507146153580-69a1fe6d8aa1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-        "https://images.unsplash.com/photo-1570169043013-de63451e317b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-      ]
-    };
-    
-    const images = categoryImages[category] || [
-      "https://images.unsplash.com/photo-1523961131990-5ea7c61b2107?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+    const images = [
+      "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
     ];
-    
     return images[Math.floor(Math.random() * images.length)];
   }
   
@@ -193,11 +165,6 @@ const CreateModel = () => {
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="Text Generation">Text Generation</SelectItem>
-                          <SelectItem value="Image Generation">Image Generation</SelectItem>
-                          <SelectItem value="Audio">Audio</SelectItem>
-                          <SelectItem value="Development">Development</SelectItem>
-                          <SelectItem value="Data Analysis">Data Analysis</SelectItem>
-                          <SelectItem value="Computer Vision">Computer Vision</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormDescription>

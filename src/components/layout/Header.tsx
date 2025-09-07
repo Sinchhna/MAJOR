@@ -87,9 +87,6 @@ const Header = () => {
           <Link to="/my-models" className="px-4 py-2 text-sm font-medium transition-colors hover:text-primary">
             My Models
           </Link>
-          <Link to="/pricing" className="px-4 py-2 text-sm font-medium transition-colors hover:text-primary">
-            Pricing
-          </Link>
           <Link to="/about" className="px-4 py-2 text-sm font-medium transition-colors hover:text-primary">
             About
           </Link>
@@ -193,9 +190,6 @@ const Header = () => {
             </Link>
             <Link to="/my-models" className="px-4 py-3 text-sm font-medium hover:bg-muted rounded-md transition-colors">
               My Models
-            </Link>
-            <Link to="/pricing" className="px-4 py-3 text-sm font-medium hover:bg-muted rounded-md transition-colors">
-              Pricing
             </Link>
             <Link to="/about" className="px-4 py-3 text-sm font-medium hover:bg-muted rounded-md transition-colors">
               About

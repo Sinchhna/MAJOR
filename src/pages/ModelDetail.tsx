@@ -2,7 +2,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Brain, BarChart } from "lucide-react";
@@ -212,7 +211,7 @@ const ModelDetail = () => {
           </div>
         </div>
       </main>
-      <Footer />
+      
     </div>
   );
 };

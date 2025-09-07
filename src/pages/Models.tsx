@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import ModelsList from "@/components/models/ModelsList";
 import ModelFilters from "@/components/models/ModelFilters";
 
@@ -23,7 +22,7 @@ const Models = () => {
   }, []);
   
   // Get filter values from URL params
-  const category = searchParams.get("category") || "all";
+  const category = searchParams.get("category") || "Text Generation";
   const sortBy = searchParams.get("sortBy") || "popular";
   const query = searchParams.get("q") || "";
   
@@ -75,7 +74,7 @@ const Models = () => {
           </div>
         </div>
       </main>
-      <Footer />
+      
     </div>
   );
 };

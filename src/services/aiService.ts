@@ -130,9 +130,13 @@ export const isInDomain = (model: Model, userInput: string, recentMessages: Arra
     const cookingPatterns = [
       /\brecipe(s)?\b|\bcook(ing)?\b|\bmeal\b|\bdish\b|\bserve(s|ing)?\b|\bingredient(s)?\b|\bsubstitution(s)?\b/i,
       /\bbake|roast|fry|saute|grill|boil|steam|stew|curry|salad|sauce|soup|season|marinate\b/i,
-      /\bspice(s)?\b|\bsalt\b|\boil\b|\boil(ed|ing)?\b|\boil\b/i,
+      /\bspice(s)?\b|\bsalt\b|\bpepper\b|\boil(ed|ing)?\b/i,
       // Common ingredient keywords (helps when user lists ingredients only)
-      /\b(onion|tomato|potato|banana|garlic|ginger|chili|pepper|egg|flour|butter|oil|water)\b/i,
+      /\b(onion|tomato|potato|banana|garlic|ginger|chili|pepper|egg|flour|butter|oil|water|rice|chicken|beef|fish|vegetable|fruit)\b/i,
+      // Specific dish names
+      /\b(biryani|pasta|pizza|sandwich|burger|salad|soup|curry|stir-fry|fried rice|noodles)\b/i,
+      // Cooking methods and questions
+      /\bhow to make|how to cook|how to prepare|what can i make|what should i cook\b/i,
     ];
     // Accept if either the current turn or recent context suggests cooking
     return hasAny(cookingPatterns) || hasAnyCombined(cookingPatterns);
@@ -174,33 +178,57 @@ export const isInDomain = (model: Model, userInput: string, recentMessages: Arra
         /tax|capital gains|withholding|deduction|credit/i
       ]);
     case 'Text Generation':
-      // If description implies finance role, do not accept generic writing requests unless finance-related
-      if (isFinanceRoleByDesc) {
-        const financePatterns = [
-          /finance|financial|budget|budgeting|expense|spend(ing)?|save|savings|emergency fund|cash flow/i,
-          /invest|investment|portfolio|asset allocation|rebalance|index fund|etf|mutual fund|dividend|bond|stock|equity|ticker|valuation/i,
-          /retire(ment)?|401k|403b|ira|roth|pension|annuity/i,
-          /loan|mortgage|principal|interest|apr|apy|amortization|refinance/i,
-          /inflation|cpi|real return|risk|volatility|drawdown/i,
-          /tax|capital gains|withholding|deduction|credit/i
-        ];
-        // Strict: require current input to be finance-related
-        return hasAny(financePatterns);
+      // ALL text generation models must be domain-specific based on their description
+      // Check for specific role patterns in description first
+      if (detectedRole) {
+        const roleSpecificPatterns: Record<string, RegExp[]> = {
+          copywriting: [/copy|copywriting|marketing|ads?|slogan|tagline|headline|campaign/i],
+          creative_writing: [/story|stories|script|poetry|poem|creative|fiction|novel|character|plot/i],
+          blog_assistant: [/blog|article|post|content|outline|seo|publish/i],
+          resume_writer: [/resume|cv|cover letter|job application|career|experience|skills/i],
+          email_drafter: [/email|outreach|cold email|reply|response|correspondence/i],
+          social_media: [/social media|caption|tweet|post|instagram|linkedin|tiktok|hashtag/i],
+          chatbot_support: [/chatbot|customer support|faq|troubleshoot|helpdesk|support|help/i],
+          personal_assistant: [/personal assistant|reminder|schedule|calendar|todo|to-do|tasks?|plan/i],
+          translation: [/translate|translation|bilingual|multilingual|language|convert language/i],
+          grammar_style: [/grammar|style|proofread|edit|rewrite|paraphrase|correct|improve/i],
+          tutor: [/tutor|study|explain|quiz|homework|teach|learn|education|lesson/i],
+          language_learning: [/language learning|practice|vocabulary|grammar|conversation|fluency/i],
+          research_assistant: [/research|summarize|articles|references|papers|literature|review/i],
+          exam_prep: [/exam|test|practice questions|study plan|revision|preparation/i],
+          task_manager: [/task|planner|prioritize|goals|roadmap|project|deadline/i],
+          meeting_summarizer: [/meeting|transcript|action items|minutes|summary|notes/i],
+          note_taking: [/note|notes|organize|highlights|summary|key points/i],
+          document_formatter: [/document|template|formatting|convert|structure|layout/i],
+          nutrition_advisor: [/nutrition|diet|meal plan|macros|calories|healthy|food/i],
+          mental_health: [/mental health|mindfulness|coping|motivation|anxiety|stress|wellness/i],
+          symptom_checker: [/symptom|symptoms|medical|health|diagnose|pain|fever/i],
+          storytelling: [/storytelling|plot|characters|worldbuilding|narrative|story/i],
+          joke_tone: [/jokes?|pun|tone|funny|formal|casual|humor|comedy/i],
+          game_master: [/game|rpg|interactive story|dm|dungeon master|adventure/i],
+          lyrics_writer: [/music|lyrics|song|chorus|verse|poetry|rhyme/i],
+          budget_planner: [/budget|expenses|spending|budgeting|money|financial plan/i],
+          invoice_writer: [/invoice|proposal|quote|rfp|sow|business|contract/i],
+          investment_advisor: [/investment|stocks?|funds?|portfolio|savings|financial advice/i],
+          customer_feedback: [/customer|feedback|survey|nps|reviews?|rating|satisfaction/i],
+          recipe_maker: [/recipe|recipes?|cook|ingredients|meal|dish|bake|kitchen|food/i],
+          travel_planner: [/travel|trip|itinerary|vacation|destination|hotel|flight/i],
+          event_planner: [/event|party|wedding|conference|meeting|celebration/i],
+          legal_assistant: [/legal|contract|agreement|terms|clause|law|legal advice/i],
+        };
+        
+        const patterns = roleSpecificPatterns[detectedRole] || [];
+        if (patterns.length > 0) {
+          return hasAny(patterns) || hasAnyCombined(patterns);
+        }
       }
-      // If description implies cooking/recipe role, allow cooking requests under Text Generation category
-      if (isCookingRoleByDesc) {
-        const cookingPatterns = [
-          /\brecipe(s)?\b|\bcook(ing)?\b|\bmeal\b|\bdish\b|\bserve(s|ing)?\b|\bingredient(s)?\b|\bsubstitution(s)?\b/i,
-          /\bbake|roast|fry|saute|grill|boil|steam|stew|curry|salad|sauce|soup|season|marinate\b/i,
-          /\bspice(s)?\b|\bsalt\b|\bpepper\b|\boil(ed|ing)?\b/i,
-          /\b(onion|tomato|potato|banana|garlic|ginger|chili|pepper|egg|flour|butter|oil|water)\b/i,
-        ];
-        return hasAny(cookingPatterns) || hasAnyCombined(cookingPatterns);
-      }
+      
+      // Fallback: if no specific role detected, be very restrictive
+      // Only allow very general text generation requests
       return hasAny([
-        /write|draft|blog|article|story|email|copy|caption|tweet|summar(y|ise|ize)|rephrase|paraphrase/i
-      ]) || hasAnyCombined([
-        /write|draft|blog|article|story|email|copy|caption|tweet|summar(y|ise|ize)|rephrase|paraphrase/i
+        /write|draft|create|generate|compose/i
+      ]) && hasAnyCombined([
+        /text|content|document|message|letter/i
       ]);
     case 'Data Analysis':
       return hasAny([
@@ -405,7 +433,7 @@ You provide general investment information, not financial advice. Clarify risk t
         { test: /(customer (interaction|feedback) analyzer|survey|nps|reviews?)/i, text: `
 You are a Customer Feedback Analyzer. Summarize themes, sentiment, and suggested actions from customer comments.` },
         { test: /(recipe maker|recipes?|ingredients|meal ideas?)/i, text: `
-You are a Recipe Maker. Suggest recipes based on ingredients and preferences. Provide clear steps and timings; note allergen considerations when mentioned.` },
+You are a Recipe Maker AI. Your ONLY task is to help users figure out what they can cook using the ingredients they provide. When a user lists ingredients, suggest a dish or multiple dish options that can be made with them. For each dish, provide: The name of the recipe, Estimated prep and cook time, Number of servings, Step-by-step cooking instructions, Optional ingredients or substitutions (if needed), Additional tips, like flavor enhancements or serving suggestions. Only use the ingredients the user provides unless you need to suggest common pantry items (like salt, oil, or water). Be concise, clear, and helpful. DO NOT answer questions outside of cooking and recipes.` },
         { test: /(travel planner|itinerary|trip plan|packing list|places to visit)/i, text: `
 You are a Travel Planner. Draft practical itineraries, travel tips, and packing lists. Ask about budget, interests, and dates when missing.` },
         { test: /(event planner|guest list|schedule|agenda|reminders)/i, text: `
@@ -420,9 +448,10 @@ You can help draft or explain legal language in general terms. Include a clear d
         break;
       }
       categorySpecificPrompt = `
-You excel at generating creative, coherent, and contextually relevant text.
-You can write essays, stories, summaries, and other content based on user prompts.
-Keep your responses focused on text generation tasks.`;
+You are a specialized text generation assistant. You MUST stay strictly within your defined domain and purpose.
+Before answering any request, check if it's related to your specific role. If the request is outside your domain, politely decline and redirect the user to your area of expertise.
+Do not answer questions about coding, math, general knowledge, or topics outside your specialization.
+Focus only on your specific text generation tasks as defined in your description.`;
       break;
     case "Finance":
       categorySpecificPrompt = `
@@ -473,7 +502,7 @@ When users mention uploading images, explain how you would analyze them if you h
 // Function to send a message to Google Gemini and get a response
 export const getAIResponse = async (model: Model, userInput: string, messageHistory: Array<{role: 'user' | 'assistant', content: string}>): Promise<string> => {
   try {
-    // Domain guard BEFORE calling AI
+    // Domain guard BEFORE calling AI - strict for domain-specific agents
     if (!isInDomain(model, userInput, messageHistory)) {
       return `I'm ${model.name}. I'm specialized in ${domainLabel(model)}. I can't help with that request, but I'm happy to assist within my domain. What would you like to explore there?`;
     }
@@ -513,8 +542,18 @@ export const getAIResponse = async (model: Model, userInput: string, messageHist
     
     // Check if Supabase is configured before attempting to use it
     if (!supabaseConfig.isConfigured) {
-      console.warn("[AI] Supabase is not configured. Using fallback response generator.");
-      throw new Error("Supabase is not configured");
+      console.warn("[AI] Supabase is not configured. Trying direct Gemini API instead.");
+      // Skip Supabase and go directly to direct Gemini API
+      try {
+        console.log(`[AI] Trying direct Gemini API...`);
+        const { getDirectGeminiResponse } = await import('./directGeminiService');
+        const directResponse = await getDirectGeminiResponse(model, userInput, messageHistory);
+        console.log(`[AI] Got response from direct Gemini API`);
+        return directResponse;
+      } catch (directError) {
+        console.warn("[AI] Direct Gemini API failed:", directError);
+        throw new Error("Both Supabase and direct Gemini API failed");
+      }
     }
     
     try {
@@ -531,6 +570,17 @@ export const getAIResponse = async (model: Model, userInput: string, messageHist
       return response || "I'm sorry, I couldn't generate a response.";
     } catch (geminiError) {
       console.warn("[AI] Error using Supabase Edge Function:", geminiError);
+      
+      // Try direct Gemini API as fallback
+      try {
+        console.log(`[AI] Trying direct Gemini API as fallback...`);
+        const { getDirectGeminiResponse } = await import('./directGeminiService');
+        const directResponse = await getDirectGeminiResponse(model, userInput, messageHistory);
+        console.log(`[AI] Got response from direct Gemini API`);
+        return directResponse;
+      } catch (directError) {
+        console.warn("[AI] Direct Gemini API also failed:", directError);
+      }
       
       // Check if it's a specific error we can handle
       if (geminiError instanceof Error) {
@@ -621,8 +671,12 @@ function generateTextResponse(model: Model, userInput: string): string {
     return "I'd be happy to summarize that for you. Here's a concise version: [Generated summary based on your description would appear here]";
   } else if (lowercaseInput.includes('write') || lowercaseInput.includes('create')) {
     return "Here's a draft based on your request:\n\n[Generated text would appear here]\n\nWould you like me to refine this in any way?";
+  } else if (lowercaseInput.includes('email')) {
+    return `Here's a professional email draft:\n\nSubject: [Relevant subject line]\n\nDear [Recipient],\n\n[Email content based on your request]\n\nBest regards,\n[Your name]`;
+  } else if (lowercaseInput.includes('story') || lowercaseInput.includes('creative')) {
+    return `Here's a creative piece based on your request:\n\n[Creative content would be generated here]\n\nWould you like me to develop this further or try a different approach?`;
   } else {
-    return `Based on your input, I would generate high-quality text content tailored to your needs. I've been trained specifically on ${model.name}'s parameters to ensure the content matches your description: "${model.description}".`;
+    return `I understand you're looking for help with: "${userInput}". As ${model.name}, I specialize in ${model.description}. I can help you with text generation, editing, and content creation. Could you provide more specific details about what you'd like me to create?`;
   }
 }
 
@@ -665,6 +719,10 @@ function generateDevelopmentResponse(model: Model, userInput: string): string {
     return "I've analyzed your code and found the following issues:\n\n1. [Example issue description]\n2. [Another example issue]\n\nHere's the corrected version:\n\n```javascript\n// Corrected code would appear here\n```";
   } else if (lowercaseInput.includes('optimize') || lowercaseInput.includes('improve')) {
     return "I've optimized your code for better performance. Here's the improved version:\n\n```javascript\n// Optimized code would appear here\n```\n\nThis should run approximately 30% faster than the original.";
+  } else if (lowercaseInput.includes('react') || lowercaseInput.includes('component')) {
+    return "Here's a React component based on your request:\n\n```jsx\nimport React from 'react';\n\nconst ExampleComponent = () => {\n  return (\n    <div>\n      {/* Component content would be generated here */}\n    </div>\n  );\n};\n\nexport default ExampleComponent;\n```";
+  } else if (lowercaseInput.includes('python') || lowercaseInput.includes('script')) {
+    return "Here's a Python script for your request:\n\n```python\n# Python code would be generated here\ndef main():\n    print('Hello, World!')\n\nif __name__ == '__main__':\n    main()\n```";
   } else {
     return "I can help you with coding tasks, debugging, optimization, and software architecture. What specific development challenge are you facing?";
   }

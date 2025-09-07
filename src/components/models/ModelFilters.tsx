@@ -17,15 +17,9 @@ import {
 } from "@/components/ui/card";
 import { Search, X } from "lucide-react";
 
-// Categories for models
+// Categories for models (restricted to Text Generation)
 const modelCategories = [
-  { value: "all", label: "All Categories" },
-  { value: "Text Generation", label: "Text Generation" },
-  { value: "Image Generation", label: "Image Generation" },
-  { value: "Audio", label: "Audio" },
-  { value: "Development", label: "Development" },
-  { value: "Data Analysis", label: "Data Analysis" },
-  { value: "Computer Vision", label: "Computer Vision" }
+  { value: "Text Generation", label: "Text Generation" }
 ];
 
 // Sorting options
@@ -65,14 +59,14 @@ const ModelFilters = ({
   
   // Clear all filters
   const clearAllFilters = () => {
-    onUpdateFilter("category", "all");
+    onUpdateFilter("category", "Text Generation");
     onUpdateFilter("sortBy", "popular");
     onUpdateFilter("q", "");
     setSearchQuery("");
   };
   
   // Check if any filters are active
-  const hasActiveFilters = currentCategory !== "all" || currentSortBy !== "popular" || currentQuery !== "";
+  const hasActiveFilters = currentCategory !== "Text Generation" || currentSortBy !== "popular" || currentQuery !== "";
   
   return (
     <>

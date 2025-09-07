@@ -7,17 +7,11 @@ import ModelCard from "../models/ModelCard";
 import { getModels as getUserModels } from "@/services/modelService";
 
 const categories = [
-  "All",
-  "Text Generation",
-  "Image Generation",
-  "Audio",
-  "Development",
-  "Data Analysis",
-  "Computer Vision"
+  "Text Generation"
 ];
 
 const FeaturedModels = () => {
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedCategory, setSelectedCategory] = useState("Text Generation");
   const [visibleModels, setVisibleModels] = useState<any[]>([]);
   const [isInView, setIsInView] = useState(false);
   
@@ -38,9 +32,7 @@ const FeaturedModels = () => {
   
   useEffect(() => {
     const userModels = getUserModels().filter((m: any) => m.status === 'ready');
-    const models = selectedCategory === "All" 
-      ? userModels 
-      : userModels.filter((m: any) => m.category === selectedCategory);
+    const models = userModels.filter((m: any) => m.category === selectedCategory);
     setVisibleModels(models);
   }, [selectedCategory]);
   

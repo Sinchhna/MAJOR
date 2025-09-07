@@ -169,7 +169,8 @@ export const useChatFunctions = (model: Model | null) => {
           });
         }
       } catch (persistErr) {
-        console.warn('Failed to persist chat history to Supabase:', persistErr);
+        // Silently ignore Supabase errors since it's optional
+        // console.warn('Failed to persist chat history to Supabase:', persistErr);
       }
     } catch (error) {
       console.error("Error generating response:", error);

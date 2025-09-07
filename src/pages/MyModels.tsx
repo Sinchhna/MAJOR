@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from "react";
 import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BadgeAlert, Brain, Clock, Plus, Search, Trash2 } from "lucide-react";
@@ -191,7 +190,7 @@ const MyModels = () => {
           )}
         </section>
       </main>
-      <Footer />
+      
       
       {/* Delete Confirmation Dialog */}
       <Dialog open={!!modelToDelete} onOpenChange={(open) => !open && setModelToDelete(null)}>
